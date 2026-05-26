@@ -2,38 +2,219 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>New Note · Sandbox</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
-    label { display: block; margin: 1rem 0 0.25rem; font-weight: 600; }
-    input, textarea { width: 100%; padding: 0.5rem; border: 1px solid #ccc; border-radius: 6px; font: inherit; }
-    .actions { margin-top: 1.5rem; }
-    button { background: #1a2540; color: #fff; padding: 0.5rem 1.25rem; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; }
-    a { color: #555; margin-left: 1rem; }
-    .error { color: #b00020; margin-top: 0.25rem; font-size: 0.9rem; }
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      --brand:   #2563eb;
+      --brand-dark: #1d4ed8;
+      --surface: #f8fafc;
+      --card:    #ffffff;
+      --border:  #e2e8f0;
+      --text:    #0f172a;
+      --muted:   #64748b;
+      --error:   #dc2626;
+      --error-bg:#fef2f2;
+      --error-border: #fca5a5;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--surface);
+      color: var(--text);
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    /* ── Nav ── */
+    nav {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 0 1.5rem;
+      display: flex;
+      align-items: center;
+      height: 56px;
+    }
+    .nav-brand {
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .nav-brand span { color: var(--brand); }
+
+    /* ── Main layout ── */
+    main {
+      max-width: 680px;
+      margin: 2.5rem auto;
+      padding: 0 1.25rem;
+    }
+
+    .breadcrumb {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 1.25rem;
+    }
+    .breadcrumb a {
+      color: var(--brand);
+      text-decoration: none;
+    }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 0 0 1.75rem;
+    }
+
+    /* ── Form card ── */
+    .form-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.75rem 2rem;
+    }
+
+    .field { margin-bottom: 1.25rem; }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+    }
+    label .hint {
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    input[type="date"],
+    textarea {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font: inherit;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      outline: none;
+    }
+    input[type="text"]:focus,
+    input[type="date"]:focus,
+    textarea:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.12);
+    }
+
+    .input-error {
+      border-color: var(--error-border) !important;
+      background: var(--error-bg) !important;
+    }
+    .error-msg {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      color: var(--error);
+      font-size: 0.82rem;
+      margin-top: 0.35rem;
+    }
+
+    textarea { resize: vertical; min-height: 130px; }
+
+    /* ── Actions ── */
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 1.75rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+    .btn-primary {
+      background: var(--brand);
+      color: #fff;
+      padding: 0.55rem 1.4rem;
+      border-radius: 8px;
+      border: none;
+      font: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-primary:hover { background: var(--brand-dark); }
+    .btn-cancel {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: color 0.15s;
+    }
+    .btn-cancel:hover { color: var(--text); }
   </style>
 </head>
 <body>
+
+<nav>
+  <a class="nav-brand" href="{{ url_for('home') }}">Sandbox<span>Notes</span></a>
+</nav>
+
+<main>
+  <p class="breadcrumb"><a href="{{ url_for('home') }}">← Back to notes</a></p>
   <h1>New note</h1>
 
-  <form method="POST">
-    <label for="title">Title</label>
-    <input id="title" name="title" type="text" value="{{ title or '' }}">
-    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <div class="form-card">
+    <form method="POST" novalidate>
 
-    <label for="body">Body</label>
-    <textarea id="body" name="body" rows="6">{{ body or '' }}</textarea>
+      <div class="field">
+        <label for="title">Title</label>
+        <input
+          id="title" name="title" type="text"
+          value="{{ title or '' }}"
+          placeholder="Give your note a title…"
+          class="{{ 'input-error' if error and 'Title' in error else '' }}"
+          autofocus
+        >
+        {% if error and 'Title' in error %}
+          <p class="error-msg">⚠ {{ error }}</p>
+        {% endif %}
+      </div>
 
-    <label for="tags">Tags <span style="font-weight:400;color:#666">(comma-separated, optional)</span></label>
-    <input id="tags" name="tags" type="text" placeholder="e.g. work, urgent">
+      <div class="field">
+        <label for="body">Body</label>
+        <textarea
+          id="body" name="body"
+          placeholder="Write anything…"
+          class="{{ 'input-error' if error and 'Body' in error else '' }}"
+        >{{ body or '' }}</textarea>
+        {% if error and 'Body' in error %}
+          <p class="error-msg">⚠ {{ error }}</p>
+        {% endif %}
+      </div>
 
-    <label for="date">Date <span style="font-weight:400;color:#666">(optional)</span></label>
-    <input id="date" name="date" type="date" value="{{ date or '' }}">
+      <div class="field">
+        <label for="tags">Tags <span class="hint">(comma-separated, optional)</span></label>
+        <input id="tags" name="tags" type="text" placeholder="e.g. work, urgent, idea">
+      </div>
 
-    <div class="actions">
-      <button type="submit">Save note</button>
-      <a href="{{ url_for('home') }}">Cancel</a>
-    </div>
-  </form>
+      <div class="field">
+        <label for="date">Date <span class="hint">(optional)</span></label>
+        <input id="date" name="date" type="date" value="{{ date or '' }}">
+      </div>
+
+      <div class="actions">
+        <button class="btn-primary" type="submit">Save note</button>
+        <a class="btn-cancel" href="{{ url_for('home') }}">Cancel</a>
+      </div>
+
+    </form>
+  </div>
+</main>
+
 </body>
 </html>
